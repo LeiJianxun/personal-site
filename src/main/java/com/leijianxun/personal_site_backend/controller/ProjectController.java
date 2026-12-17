@@ -29,6 +29,12 @@ public class ProjectController {
         return projects.findStarProjects();
     }
 
+    @GetMapping("/by-slug/{slug}")
+    public ResponseEntity<ProjectRepository.Detail> detailBySlug(@PathVariable("slug") String slug) {
+        return ResponseEntity.of(projects.findBySlug(slug));
+    }
+
+    // 兼容旧调用方，新代码请使用 /by-slug/{slug}
     @GetMapping("/{id}")
     public ResponseEntity<ProjectRepository.Detail> detail(@PathVariable("id") long id) {
         return ResponseEntity.of(projects.findById(id));

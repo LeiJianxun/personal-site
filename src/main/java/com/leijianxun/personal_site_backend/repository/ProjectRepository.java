@@ -5,6 +5,8 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,7 +62,7 @@ public class ProjectRepository {
                 .list();
     }
 
-    // 根据 id 查询作品详情
+    // 根据 id 查询作品详情（兼容旧接口）
     public Optional<Detail> findById(long id) {
         return jdbc.sql("""
                 SELECT id, slug, title, summary, stack, body_markdown, links
@@ -68,15 +70,31 @@ public class ProjectRepository {
                 WHERE id = :id
                 """)
                 .param("id", id)
-                .query((rs, rowNum) -> new Detail(
-                        rs.getLong("id"),
-                        rs.getString("slug"),
-                        rs.getString("title"),
-                        rs.getString("summary"),
-                        parseJson(rs.getString("stack")),
-                        rs.getString("body_markdown"),
-                        parseJson(rs.getString("links"))))
+                .query(this::mapDetail)
                 .optional();
+    }
+
+    // 根据 slug 直接查询作品详情，走 uk_projects_slug 唯一索引
+    public Optional<Detail> findBySlug(String slug) {
+        return jdbc.sql("""
+                SELECT id, slug, title, summary, stack, body_markdown, links
+                FROM projects
+                WHERE slug = :slug
+                """)
+                .param("slug", slug)
+                .query(this::mapDetail)
+                .optional();
+    }
+
+    private Detail mapDetail(ResultSet rs, int rowNum) throws SQLException {
+        return new Detail(
+                rs.getLong("id"),
+                rs.getString("slug"),
+                rs.getString("title"),
+                rs.getString("summary"),
+                parseJson(rs.getString("stack")),
+                rs.getString("body_markdown"),
+                parseJson(rs.getString("links")));
     }
 
     private JsonNode parseJson(String value) {

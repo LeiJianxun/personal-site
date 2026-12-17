@@ -16,7 +16,12 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/projects", "/api/projects/{id}")
+                        // 公开只读接口逐条列出，避免 /star 这类新路径“碰巧”被 /{id} 放行
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/projects",
+                                "/api/projects/star",
+                                "/api/projects/by-slug/{slug}",
+                                "/api/projects/{id}")
                         .permitAll()
                         .requestMatchers(EndpointRequest.to(HealthEndpoint.class)).permitAll()
                         .anyRequest().authenticated())
