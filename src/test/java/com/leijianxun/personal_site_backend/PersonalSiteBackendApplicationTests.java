@@ -109,9 +109,10 @@ class PersonalSiteBackendApplicationTests {
 				.param("hash", encoder.encode(password))
 				.update();
 
-		var result = mvc.perform(formLogin()
+		var result = mvc.perform(formLogin("/api/auth/login")
 						.user("test_admin")
 						.password(password))
+				.andExpect(status().isNoContent())
 				.andExpect(authenticated().withUsername("test_admin"))
 				.andReturn();
 
@@ -165,9 +166,10 @@ class PersonalSiteBackendApplicationTests {
 				.param("hash", encoder.encode(password))
 				.update();
 
-		mvc.perform(formLogin()
+		mvc.perform(formLogin("/api/auth/login")
 						.user("test_admin")
 						.password(password + "-wrong"))
+				.andExpect(status().isUnauthorized())
 				.andExpect(unauthenticated());
 	}
 
@@ -202,6 +204,19 @@ class PersonalSiteBackendApplicationTests {
 		mvc.perform(get("/api/auth/csrf"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.csrfToken").isNotEmpty())
+				.andExpect(unauthenticated());
+	}
+
+	@Test
+	void testLoginRequiresValidCsrf(@Autowired MockMvc mvc)
+			throws Exception {
+		mvc.perform(post("/api/auth/login"))
+				.andExpect(status().isForbidden())
+				.andExpect(unauthenticated());
+
+		mvc.perform(post("/api/auth/login")
+						.with(csrf().useInvalidToken()))
+				.andExpect(status().isForbidden())
 				.andExpect(unauthenticated());
 	}
 

@@ -87,12 +87,12 @@ public class SessionExpiryTests {
             form.add("_csrf", csrfToken);
 
             var login = RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
-                    .build().post().uri(result.getUrl().resolve("/login"))
+                    .build().post().uri(result.getUrl().resolve("/api/auth/login"))
                     .header("Cookie", "JSESSIONID=" + sessionId)
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(form)
                     .exchange()
-                    .expectStatus().isEqualTo(302)
+                    .expectStatus().isEqualTo(204)
                     .expectCookie().exists("JSESSIONID")
                     .returnResult();
 
