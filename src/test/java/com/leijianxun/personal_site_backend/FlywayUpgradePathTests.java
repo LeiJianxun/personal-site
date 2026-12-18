@@ -43,6 +43,17 @@ class FlywayUpgradePathTests {
                 .containsEntry("COLUMN_TYPE", "tinyint(1)");
         assertThat(columnInfo(jdbc, "slug")).containsEntry("IS_NULLABLE", "NO");
         assertThat(uniqueIndexColumns(jdbc, "uk_projects_slug")).containsExactly("slug");
+
+        assertThat(jdbc.sql("""
+        SELECT COLUMN_TYPE, COLUMN_KEY, EXTRA
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'users'
+          AND COLUMN_NAME = 'id'
+        """).query().singleRow())
+                .containsEntry("COLUMN_TYPE", "int unsigned")
+                .containsEntry("COLUMN_KEY", "PRI")
+                .containsEntry("EXTRA", "auto_increment");
     }
 
     @Test

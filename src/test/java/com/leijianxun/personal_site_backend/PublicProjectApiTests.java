@@ -162,4 +162,15 @@ class PublicProjectApiTests {
                     .update();
         }
     }
+
+    @Test
+    void sessionCookieIsHttpOnly() {
+        client.get().uri("/login")
+                .exchange()
+                .expectStatus().isOk()
+                .expectCookie().httpOnly("JSESSIONID", true)
+                .expectCookie().path("JSESSIONID", "/")
+                .expectCookie().sameSite("JSESSIONID", "Lax");
+    }
+
 }
