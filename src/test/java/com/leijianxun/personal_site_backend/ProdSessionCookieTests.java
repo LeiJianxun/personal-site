@@ -7,6 +7,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import jakarta.servlet.ServletContext;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -23,6 +25,20 @@ public class ProdSessionCookieTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectCookie().secure("JSESSIONID", true);
+    }
+
+    @Test
+    void sessionTimeoutIsThirtyMinutes(@Autowired ServletContext context) {
+        assertThat(context.getSessionTimeout()).isEqualTo(30);
+    }
+
+    @Test
+    void invalidSessionCannotAccessAdmin() {
+        client.get().uri("/api/admin/me")
+                .header("Accept", "application/json")
+                .header("Cookie", "JSESSIONID=invalid-session")
+                .exchange()
+                .expectStatus().isUnauthorized();
     }
 
 }
