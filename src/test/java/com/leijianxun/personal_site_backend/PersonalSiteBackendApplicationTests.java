@@ -196,4 +196,13 @@ class PersonalSiteBackendApplicationTests {
 				.andExpect(unauthenticated());
 	}
 
+	@Test
+	void testAnonymousCanGetCsrfToken(@Autowired MockMvc mvc)
+			throws Exception {
+		mvc.perform(get("/api/auth/csrf"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.csrfToken").isNotEmpty())
+				.andExpect(unauthenticated());
+	}
+
 }

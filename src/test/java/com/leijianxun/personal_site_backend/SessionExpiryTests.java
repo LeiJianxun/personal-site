@@ -15,7 +15,6 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,23 +43,17 @@ public class SessionExpiryTests {
 
     @Test
     void adminSessionExpiresAfterInactivity() throws InterruptedException {
-        var result = client.get().uri("/login")
+        var result = client.get().uri("/api/auth/csrf")
                 .exchange()
                 .expectStatus().isOk()
                 .expectCookie().exists("JSESSIONID")
-                .expectBody(String.class)
+                .expectBody(CsrfResponse.class)
                 .returnResult();
 
-        var html = result.getResponseBody();
-        assertThat(html).isNotNull();
+        var body = result.getResponseBody();
+        assertThat(body).isNotNull();
 
-        var matcher = Pattern.compile(
-                "<input\\b(?=[^>]*\\sname=\"_csrf\")[^>]*\\svalue=\"([^\"]*)\""
-        ).matcher(html);
-
-        assertThat(matcher.find()).isTrue();
-
-        String csrfToken = matcher.group(1);
+        String csrfToken = body.csrfToken();
         assertThat(csrfToken).isNotBlank();
 
         var cookie = result.getResponseCookies().getFirst("JSESSIONID");
@@ -94,7 +87,7 @@ public class SessionExpiryTests {
             form.add("_csrf", csrfToken);
 
             var login = RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
-                    .build().post().uri(result.getUrl())
+                    .build().post().uri(result.getUrl().resolve("/login"))
                     .header("Cookie", "JSESSIONID=" + sessionId)
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(form)
@@ -131,5 +124,7 @@ public class SessionExpiryTests {
                     .update();
         }
     }
+
+    private record CsrfResponse(String csrfToken) {}
 
 }

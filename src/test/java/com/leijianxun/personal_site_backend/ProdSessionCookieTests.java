@@ -21,7 +21,7 @@ public class ProdSessionCookieTests {
 
     @Test
     void sessionCookieIsSecure() {
-        var result = client.get().uri("/login")
+        var result = client.get().uri("/api/auth/csrf")
                 .exchange()
                 .expectStatus().isOk()
                 .expectCookie().secure("JSESSIONID", true)

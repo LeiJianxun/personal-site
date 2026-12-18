@@ -165,7 +165,7 @@ class PublicProjectApiTests {
 
     @Test
     void sessionCookieIsHttpOnly() {
-        client.get().uri("/login")
+        client.get().uri("/api/auth/csrf")
                 .exchange()
                 .expectStatus().isOk()
                 .expectCookie().httpOnly("JSESSIONID", true)
