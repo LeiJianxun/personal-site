@@ -3,7 +3,7 @@ import { HomeHeader } from "@/components/indexCom/home-header";
 import { HomeHero } from "@/components/indexCom/home-hero";
 import { HomeResources } from "@/components/indexCom/home-resources";
 import { HomeNotes } from "@/components/indexCom/home-notes";
-import { getProjects, getStarProjects } from "@/lib/projects-api";
+import { getStarProjects } from "@/lib/projects-api";
 import { ArrowUpRight, FolderCode } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

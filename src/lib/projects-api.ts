@@ -42,9 +42,7 @@ export async function getStarProjects(): Promise<ProjectSummary[]> {
   return response.json();
 }
 
-export async function getProject(id: number): Promise<ProjectDetail | null> {
-  const response = await requestProjects(`/${id}`);
-
+async function readDetail(response: Response): Promise<ProjectDetail | null> {
   if (response.status === 404) return null;
 
   if (!response.ok) {
@@ -52,4 +50,14 @@ export async function getProject(id: number): Promise<ProjectDetail | null> {
   }
 
   return response.json();
+}
+
+/** 按 slug 直接查询详情，一次请求即可渲染详情页。 */
+export async function getProjectBySlug(slug: string): Promise<ProjectDetail | null> {
+  return readDetail(await requestProjects(`/by-slug/${encodeURIComponent(slug)}`));
+}
+
+/** 按 ID 查询详情，保留给旧调用方；新代码使用 getProjectBySlug。 */
+export async function getProject(id: number): Promise<ProjectDetail | null> {
+  return readDetail(await requestProjects(`/${id}`));
 }

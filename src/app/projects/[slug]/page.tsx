@@ -1,15 +1,11 @@
 import { notFound } from "next/navigation";
-import { getProjects, getProject } from "@/lib/projects-api";
+import { getProjectBySlug } from "@/lib/projects-api";
 import Markdown from "react-markdown";
 import Link from "next/link";
 
 export default async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const summary = (await getProjects()).find((item) => item.slug === slug);
-
-  if (!summary) notFound();
-
-  const project = await getProject(summary.id);
+  const project = await getProjectBySlug(slug);
 
   if (!project) notFound();
 
