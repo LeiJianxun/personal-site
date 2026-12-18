@@ -21,10 +21,18 @@ public class ProdSessionCookieTests {
 
     @Test
     void sessionCookieIsSecure() {
-        client.get().uri("/login")
+        var result = client.get().uri("/login")
                 .exchange()
                 .expectStatus().isOk()
-                .expectCookie().secure("JSESSIONID", true);
+                .expectCookie().secure("JSESSIONID", true)
+                .expectCookie().httpOnly("JSESSIONID", true)
+                .expectCookie().path("JSESSIONID", "/")
+                .expectCookie().sameSite("JSESSIONID", "Lax")
+                .returnResult();
+
+        var cookie = result.getResponseCookies().getFirst("JSESSIONID");
+        assertThat(cookie).isNotNull();
+        assertThat(cookie.getDomain()).isNull();
     }
 
     @Test
