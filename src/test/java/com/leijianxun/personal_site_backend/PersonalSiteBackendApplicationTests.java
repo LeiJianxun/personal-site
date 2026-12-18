@@ -124,10 +124,10 @@ class PersonalSiteBackendApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(authenticated().withUsername("test_admin"));
 
-		mvc.perform(post("/logout").session(session))
+		mvc.perform(post("/api/auth/logout").session(session))
 				.andExpect(status().isForbidden());
 
-		mvc.perform(post("/logout")
+		mvc.perform(post("/api/auth/logout")
 						.session(session)
 						.with(csrf().useInvalidToken()))
 				.andExpect(status().isForbidden());
@@ -136,9 +136,10 @@ class PersonalSiteBackendApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("test_admin"));
 
-		mvc.perform(post("/logout")
+		mvc.perform(post("/api/auth/logout")
 						.session(session)
 						.with(csrf()))
+				.andExpect(status().isNoContent())
 				.andExpect(unauthenticated());
 
 		assertThat(session.isInvalid()).isTrue();
