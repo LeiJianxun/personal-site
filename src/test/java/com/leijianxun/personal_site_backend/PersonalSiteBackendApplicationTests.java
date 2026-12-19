@@ -27,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -182,10 +183,12 @@ class PersonalSiteBackendApplicationTests {
 	}
 
 	@Test
-	void testAnonymousCannotAccessAdmin(@Autowired MockMvc mvc) throws Exception {
+	void testAnonymousCannotAccessAdmin(@Autowired MockMvc mvc)
+			throws Exception {
 		mvc.perform(get("/api/admin/me")
 						.accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isUnauthorized())
+				.andExpect(header().doesNotExist("WWW-Authenticate"))
 				.andExpect(unauthenticated());
 	}
 
